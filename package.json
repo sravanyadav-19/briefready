@@ -1,0 +1,35 @@
+{
+  "name": "briefready",
+  "version": "1.0.0",
+  "private": true,
+  "description": "BriefReady \u2014 turns a vague project request into an honest, editable brief.",
+  "scripts": {
+    "serve": "python3 -m http.server 8000 --bind 0.0.0.0",
+    "start": "npm run serve",
+    "test": "node tests/test.js && node tests/test-dom.js",
+    "build": "node qa/04-singlefile.js",
+    "audit": "node qa/02-behaviour.js && node qa/03-contrast.js && node qa/04-singlefile.js --check && node qa/05-tree.js",
+    "score": "node qa/score.js",
+    "verify": "npm test && npm run audit && npm run score",
+    "lint:tex": "python3 docs/lint_tex.py docs/main.tex"
+  },
+  "files": [
+    "index.html",
+    "styles.css",
+    "app.js",
+    "assets/",
+    "build/briefready-standalone.html",
+    "robots.txt",
+    "sitemap.xml",
+    "README.md",
+    "CHANGELOG.md"
+  ],
+  "keywords": [
+    "hackathon",
+    "brief",
+    "freelancer",
+    "client-requirements",
+    "static-site",
+    "accessibility"
+  ]
+}

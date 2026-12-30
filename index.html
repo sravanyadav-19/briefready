@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BriefReady — Turn a vague project request into a clear brief</title>
+  <meta name="description" content="Paste a project request received by chat or email and get an honest draft brief: confirmed requirements, vague wording, missing decisions, a deliverables checklist and questions for the client." />
+  <meta name="theme-color" content="#e7e2f4" />
+
+  <!-- social preview: without these the shared link renders as a blank grey card -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="BriefReady" />
+  <meta property="og:title" content="BriefReady — an intake tool that refuses to guess" />
+  <meta property="og:description" content="Paste a vague client request. Get confirmed, unclear and missing requirements with verbatim citations, an editable brief and questions you can send." />
+  <meta property="og:url" content="https://sravanyadav-19.github.io/briefready/" />
+  <meta property="og:image" content="https://sravanyadav-19.github.io/briefready/assets/og-image.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="BriefReady — an intake tool that refuses to guess" />
+  <meta name="twitter:description" content="Confirmed, unclear and missing requirements from one pasted request — every claim cited verbatim." />
+  <meta name="twitter:image" content="https://sravanyadav-19.github.io/briefready/assets/og-image.png" />
+  <link rel="canonical" href="https://sravanyadav-19.github.io/briefready/" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%235f6dc7'/%3E%3Cpath d='M10 9h6.5a3.6 3.6 0 0 1 0 7.2H10zM10 16.2h7.2a3.9 3.9 0 0 1 0 7.8H10z' fill='%23f3effc'/%3E%3C/svg%3E" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "BriefReady",
+    "applicationCategory": "BusinessApplication",
+    "operatingSystem": "Any modern browser",
+    "url": "https://sravanyadav-19.github.io/briefready/",
+    "description": "Turns one pasted project request into an honest draft brief with verbatim citations, separating confirmed, unclear and missing requirements.",
+    "featureList": [
+      "Verbatim quote of the original request",
+      "Confirmed, Unclear, Not settled and Missing requirements",
+      "Editable brief with unconfirmed fields marked",
+      "Deliverables checklist",
+      "Prioritised questions for the client",
+      "Runs entirely in the browser"
+    ],
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+  }
+  </script>
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo" aria-hidden="true">BR</span>
+      <div>
+        <h1>BriefReady</h1>
+        <p class="tagline">Paste a project request. Get a brief that never invents details.</p>
+      </div>
+    </div>
+    <p class="privacy-badge" title="Nothing is uploaded or sent. Your draft is saved on this device only, and Clear deletes it.">
+      <span aria-hidden="true">🔒</span> Nothing leaves your device
+    </p>
+  </header>
+
+  <main class="layout">
+    <!-- LEFT · INPUT -->
+    <section class="panel input-panel" aria-labelledby="inputHeading">
+      <h2 id="inputHeading">1 · Paste the request</h2>
+      <p class="hint">Drop in a project request you received by chat, email or ticket. The wording is kept exactly as written.</p>
+      <label class="sr-only" for="request">Project request text</label>
+      <textarea id="request" spellcheck="false" aria-describedby="inputMsg"
+        placeholder="e.g. Build a modern website quickly. We need a contact form and it should look professional."></textarea>
+
+      <p id="inputMsg" class="msg" role="alert" hidden></p>
+
+      <div class="row">
+        <button id="clearBtn" class="ghost" type="button">Clear</button>
+        <button id="reviewBtn" class="primary" type="button">Review request</button>
+      </div>
+
+      <div class="summary-chips" id="summaryChips" hidden>
+        <p class="chip confirmed"><span id="cCount">0</span>Confirmed</p>
+        <p class="chip unclear"><span id="uCount">0</span>Unclear</p>
+        <p class="chip notsettled"><span id="nCount">0</span>Not settled</p>
+        <p class="chip missing"><span id="mCount">0</span>Missing</p>
+      </div>
+
+      <div class="rules-note">
+        <h3>How this review works</h3>
+        <ul>
+          <li><b>Confirmed</b> — stated in the request, always with the quoted phrase.</li>
+          <li><b>Unclear</b> — subjective words like <i>modern</i>, <i>simple</i>, <i>ASAP</i>.</li>
+          <li><b>Not settled</b> — the request names a decision and refuses it (“no budget yet”).</li>
+          <li><b>Missing</b> — decisions the request never mentions (pages, deadline, content…).</li>
+        </ul>
+        <p>Nothing is silently invented. Open fields stay marked <i>To be confirmed</i>.</p>
+      </div>
+    </section>
+
+    <!-- RIGHT · RESULTS -->
+    <section class="panel results-panel" id="results" role="region" aria-labelledby="resultsHeading">
+      <div class="empty-state" id="emptyState">
+        <h2 id="resultsHeading">2 · Your brief review appears here</h2>
+        <p>Run a review to see the original request quoted, every requirement labelled <b>Confirmed</b>, <b>Unclear</b>, <b>Not settled</b> or <b>Missing</b>, an editable brief, a deliverables checklist and prioritised questions you can copy and send to the client.</p>
+        <p class="hint">Paste a request on the left, then press <b>Review request</b>.</p>
+      </div>
+
+      <div id="resultsBody" hidden>
+        <h2 id="resultsHeadingLive">2 · The brief review</h2>
+        <p id="staleFlag" class="stale" role="status" hidden>
+          The request text has changed since this review. Everything below describes the
+          <b>previous</b> message — press <b>Review request</b> again before you copy or send anything.
+        </p>
+
+        <article class="card">
+          <h3>Original request</h3>
+          <blockquote id="originalQuote" class="quote"></blockquote>
+        </article>
+
+        <article class="card">
+          <h3>Requirements breakdown</h3>
+          <p class="hint">Confirmed items cite the phrase they came from. Not-settled items were mentioned but refused. Missing items are not in the request at all.</p>
+          <div class="table-wrap">
+            <table class="req-table">
+              <thead>
+                <tr><th scope="col">Status</th><th scope="col">Item</th><th scope="col">Cited from request</th></tr>
+              </thead>
+              <tbody id="reqBody"></tbody>
+            </table>
+          </div>
+        </article>
+
+        <article class="card">
+          <h3>Editable brief</h3>
+          <p class="hint">Edit any field before sending. Confirmed details are filled in; unresolved fields stay marked <i>To be confirmed</i>.</p>
+          <div class="brief-editor">
+            <label for="briefSummary">Project summary</label>
+            <textarea id="briefSummary" class="editable" spellcheck="false"></textarea>
+
+            <label for="briefScope">Scope &amp; deliverables</label>
+            <textarea id="briefScope" class="editable" spellcheck="false"></textarea>
+
+            <label for="briefAssumptions">Assumptions &amp; vague wording to confirm</label>
+            <textarea id="briefAssumptions" class="editable" spellcheck="false"></textarea>
+          </div>
+          <div class="row">
+            <button id="copyBrief" class="ghost small" type="button" data-depends-on-results>Copy brief</button>
+            <button id="downloadMd" class="ghost small" type="button" data-depends-on-results>Download .md</button>
+          </div>
+          <p id="briefMsg" class="msg" role="status" hidden></p>
+        </article>
+
+        <article class="card">
+          <h3>Deliverables checklist</h3>
+          <p class="hint">Tick items as you work through them. Your ticks are saved on this device and appear in the copied brief.</p>
+          <ul id="checklist" class="checklist"></ul>
+        </article>
+
+        <article class="card">
+          <h3>Questions for the client</h3>
+          <p class="hint">Prioritised: scope-blocking gaps first, then things the request refused to settle, then vague wording, then a sign-off check.</p>
+          <ol id="questions" class="questions"></ol>
+          <p id="qMsg" class="msg" role="status" hidden></p>
+          <button id="copyQuestions" class="ghost small" type="button" data-depends-on-results>Copy all questions</button>
+        </article>
+
+        <div class="copy-fallback" id="copyFallbackWrap" hidden>
+          <label for="copyFallback">Clipboard was blocked. This text is already selected — copy it manually.</label>
+          <textarea id="copyFallback" readonly></textarea>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>
+      <span><b>BriefReady</b> · V.1.0 · client-side, no integrations</span>
+      <span class="made-for">BuildWithBold India 2026</span>
+    </p>
+  </footer>
+
+  <p id="announce" class="sr-only" role="status" aria-live="polite"></p>
+  <script src="app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,29 @@
+# dependencies
+node_modules/
+package-lock.json
+
+# generated — rebuild with `npm run build`
+build/*
+# ...except the one-file demo build, which is a deliverable: a judge can double-click it
+# with no toolchain, no server and no network. See qa/05-tree.js REQUIRED.
+!build/briefready-standalone.html
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/
+
+# LaTeX byproducts (docs/ holds the source and the one submitted PDF)
+*.aux
+*.log
+*.out
+*.toc
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+
+# scratch
+*.tmp
+shots/

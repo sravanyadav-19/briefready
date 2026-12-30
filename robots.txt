@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+# BriefReady runs entirely client-side. There is nothing private to hide
+# and no server, so crawling the shell page is harmless.
