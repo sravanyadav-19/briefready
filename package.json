@@ -11,7 +11,13 @@
     "audit": "node qa/02-behaviour.js && node qa/03-contrast.js && node qa/04-singlefile.js --check && node qa/05-tree.js",
     "score": "node qa/score.js",
     "verify": "npm test && npm run audit && npm run score",
-    "lint:tex": "python3 docs/lint_tex.py docs/main.tex"
+    "lint:tex": "python3 docs/lint_tex.py docs/main.tex",
+    "audit:secrets": "gitleaks detect --no-banner --redact   # needs gitleaks on PATH",
+    "lint:security": "semgrep --config p/security-audit --config p/owasp-top-ten --config p/secrets --metrics=off --quiet app.js index.html styles.css",
+    "lint:security:all": "semgrep --config p/security-audit --config p/owasp-top-ten --config p/secrets --metrics=off --quiet .",
+    "verify:browser": "node qa/06-browser.js",
+    "verify:all": "npm run verify && npm run verify:browser",
+    "lint:js": "for f in app.js tests/*.js qa/*.js; do node --check \"$f\" || exit 1; done; echo \"all JS parses\""
   },
   "files": [
     "index.html",
@@ -31,5 +37,9 @@
     "client-requirements",
     "static-site",
     "accessibility"
-  ]
+  ],
+  "devDependencies": {
+    "jsdom": "^29.1.1",
+    "playwright": "^1.66.1"
+  }
 }

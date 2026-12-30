@@ -339,3 +339,81 @@ that file is a dated audit snapshot, and quietly rewriting an audit record is wo
 
 Final: 46 engine + 92 DOM + 60 behavioural = **198 assertions, 0 failures**; 45 contrast pairs,
 0 below AA; standalone single-file build current; score 87.0.
+
+---
+
+## Verification round 3 — restructure + real browser
+
+### Tree
+
+Moved to a deployable-root layout: `assets/` (og-image), `build/` (generated single-file demo,
+committed deliberately so a judge can double-click it), `tests/`, `qa/`, `docs/` (ROAST, LaTeX,
+Round 1 PDF). `index.html`, `styles.css`, `app.js`, `robots.txt`, `sitemap.xml` stay at the root —
+GitHub Pages serves them with no config, and the crawler files **must** be at the web root.
+
+Every path expression was rewritten (`__dirname` hops, `qa/01` → `docs/main.tex`, `qa/04` output →
+`build/`, `qa/score.js` script paths, `index.html` og:image → `assets/`, README + this file's own
+path references). Then verified, not assumed: `node --check` on all JS, all suites, HTTP 200 on all
+seven web paths, `docs/lint_tex.py` clean from its new location.
+
+Two mistakes I made and caught while doing it:
+- `qa/05-tree.js` **required** `build/briefready-standalone.html` while `.gitignore` excluded
+  `build/` — a fresh clone would have failed its own tree check. Carve-out added.
+- My "strip the nosemgrep directive" script deleted the entire `const html = htmlRaw.replace(...)`
+  statement in `qa/02-behaviour.js`, because the directive was a *trailing* comment on that code
+  line and I matched on the substring `nosemgrep`. Caught by `qa/02` throwing
+  `ReferenceError: html is not defined`; restored with `git checkout`. **Lesson: a script that
+  edits by substring needs an assertion on what it kept, not just on what it removed.**
+
+### `qa/05-tree.js` — the layout is now asserted
+
+37 checks: required files exist, nothing unexpected in the web root, every local `href`/`src` in
+`index.html` resolves, `robots.txt`/`sitemap.xml` at root, generated artefact current, no oversized
+files, no credential-shaped strings, no network or auth code in the shipped product, and the README
+actually lists every top-level directory. Two of its own bugs surfaced first: an operator-precedence
+mistake printed `largest 0 KB`, and the auth scan flagged `qa/05-tree.js` itself because its own
+regexes contain the word "password" — now scoped to the product files, since a checker that cries
+wolf gets ignored.
+
+### Dependencies: the project shipped an unrunnable test suite
+
+`npm install --no-save playwright` printed **`removed 39 packages`** and silently deleted the
+`jsdom` that both DOM suites require. That is not a sandbox quirk — the repo declared **no**
+devDependencies, so `npm test` on a fresh clone could never work. Fixed: `jsdom` + `playwright` are
+now `devDependencies`, `package-lock.json` is committed, and `npm ci` is in the README. The product
+still has zero runtime dependencies.
+
+### `qa/06-browser.js` — 37 real-browser checks
+
+Headless Chromium, own server on :8123, skips cleanly (exit 0) when Playwright or the browser binary
+is missing — verified, since it hit exactly that path before the browser download.
+
+What only a real browser could check, and now does: **`Copy brief` genuinely writes the clipboard**
+(jsdom could only stub it), `Download .md` genuinely fires a download event with an `.md` name,
+Tab-focus produces a visible ring, the draft genuinely survives `page.reload()`, the clay shadow is
+genuinely painted (dark layer down-right + light rim up-left, parsed from computed offsets), zero
+requests leave the origin, and no element crosses the viewport edge at 360/390/620/768/1024/1240px.
+
+**First run: 4 failures. All four were my assertions; the product was right every time.**
+
+| My bad assertion | Reality |
+|---|---|
+| empty input must say `/nothing to review/i` | it says *"Paste the client's actual words first — BriefReady reviews text, it does not invent it."* Better copy than I asserted. Now tests the contract (gives an instruction, never claims a review ran) instead of one phrasing |
+| panel shadow colour matches `rgba(2xx,…)` | actual `rgba(158,141,198,.5)` |
+| retry with `rgba(1xx,…)` range 100–149 | 158 still missed it. **Same bug class as the hardcoded contrast numbers from round 1** — I hardcoded a brand value twice in a row. Now derives clay from *offsets and relative luminance*, no brand constant |
+| editing `#briefSummary` must show the stale banner | `setStale()` is wired to the request textarea only (`app.js:553`); brief fields just `save()` (`app.js:602`). Deliberate: hand-editing the brief means Copy must return your edit, not scold you. Now asserts **both** directions, so the split is a contract instead of an accident |
+
+### Scanning
+
+- `gitleaks` was never installed here; earlier "self-skipped, not a git repo" was half-true. There is
+  now a git repo **and** gitleaks 8.18.4: `gitleaks detect` → **0 leaks**.
+- semgrep over the product (`npm run lint:security`) → **0 findings**. Repo-wide it reports 2 hits,
+  both `unknown-value-with-script-tag` in `qa/` tooling that inlines *our own tracked* `app.js` from
+  a literal path. `nosemgrep` does not suppress that rule in semgrep 1.190 — I tested trailing and
+  preceding-line forms, both still reported — so the script is scoped to the shipped files and the
+  two exclusions are documented in the README instead of hidden in config.
+
+### Totals after this round
+
+46 engine + 92 DOM + 60 behavioural + 37 tree + 37 browser = **272 checks, 0 failures**;
+45 contrast pairs, 0 below AA; gitleaks 0; semgrep 0 on the product; score 87.0.

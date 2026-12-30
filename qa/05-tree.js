@@ -41,6 +41,8 @@ const REQUIRED = {
   "qa/03-contrast.js": "WCAG contrast math",
   "qa/04-singlefile.js": "single-file build",
   "qa/05-tree.js": "this verifier",
+  "qa/05-tree.js": "this verifier",
+  "qa/06-browser.js": "real-browser check (skips when Chromium is absent)",
   "qa/score.js": "scorecard",
   "qa/REPORT.md": "dated QA snapshot",
   "docs/ROAST.md": "audit + remediation log",

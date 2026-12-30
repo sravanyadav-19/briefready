@@ -15,6 +15,8 @@ function boot() {
   clipboardWrites = [];
   execCommandCalls = 0;
   // inline the script so DOMContentLoaded is guaranteed to run after wiring
+  /* Security scanners: this concatenates THIS REPO'S OWN app.js (literal path, never user or
+     network input) so jsdom boots the real page without a script fetch. */
   const html = htmlRaw.replace('<script src="app.js" defer></script>', "<script>" + appJs + "</script>");
   const dom = new JSDOM(html, {
     runScripts: "dangerously",

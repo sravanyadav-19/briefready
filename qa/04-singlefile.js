@@ -33,6 +33,11 @@ const SCRIPT = /<script[^>]+src=["']app\.js["'][^>]*><\/script>/i;
 if (!LINK.test(html)) { console.error("!! index.html no longer links styles.css — update this builder"); process.exit(2); }
 if (!SCRIPT.test(html)) { console.error("!! index.html no longer loads app.js via src — update this builder"); process.exit(2); }
 
+/* Security scanners: the block below concatenates this repo's OWN tracked styles.css and app.js —
+   read from literal paths, never from user, network or filesystem input — into the standalone HTML
+   artefact. semgrep 1.190 cannot silence unknown-value-with-script-tag with nosemgrep, so
+   `npm run lint:security` scopes to the shipped product and these two harness files are recorded
+   as accepted, documented exclusions in docs/ROAST.md. */
 let out = html
   .replace(LINK, "<style>\n" + css.trim() + "\n</style>")
   .replace(SCRIPT, "<script>\n" + js.trim() + "\n</script>");

@@ -4,7 +4,8 @@ Paste one vague project request. Get back an **honest, editable brief**: what th
 confirmed, what is too vague to build on, what they named and refused, and what they never mentioned
 — each with the original wording quoted, so nothing is silently invented.
 
-Client-side only. No build step, no dependencies, no network calls.
+Client-side only. No build step, **no runtime dependencies**, no network calls. The test suites need
+`jsdom` (a devDependency); the optional real-browser check also needs Chromium.
 
 ## Try it
 
@@ -24,7 +25,7 @@ briefready/
 ├── styles.css                 claymorphism surface: shadow recipe, radii scale, status pastels
 ├── app.js                     rules engine + UI. BriefReadyCore is the engine, usable headless
 ├── robots.txt  sitemap.xml    must sit at the web root to be honoured
-├── package.json               scripts only; the app has no dependencies
+├── package.json  package-lock.json   no runtime deps; jsdom + playwright are devDependencies
 ├── README.md  CHANGELOG.md
 ├── assets/
 │   └── og-image.png           1200×630 social preview card (built locally, no external image)
@@ -39,6 +40,7 @@ briefready/
 │   ├── 03-contrast.js         WCAG contrast derived from styles.css itself
 │   ├── 04-singlefile.js       builds/verifies the single-file artefact
 │   ├── 05-tree.js             this layout, asserted rather than described
+│   ├── 06-browser.js          real Chromium: clipboard, download, focus, painted shadows
 │   ├── score.js               weighted scorecard; re-runs the audits for its own numbers
 │   └── REPORT.md              dated QA snapshot (left as written, including since-fixed findings)
 └── docs/
@@ -106,17 +108,38 @@ four across on a phone the label broke mid-word, which a screenshot caught and n
 ## Verify it
 
 ```bash
+npm ci         # installs the dev toolchain (jsdom + playwright); the app itself has no deps
 npm test       # engine + real-DOM suites
 npm run audit  # behaviour + contrast + single-file staleness + project tree
 npm run score  # weighted scorecard (re-runs the audits to obtain its own numbers)
 npm run verify # all of the above
 ```
 
+Optional, but it is the only check that verifies what the other suites can only simulate:
+
+```bash
+npm run verify:browser   # headless Chromium: a real clipboard write, a real download event,
+                         # painted box-shadow geometry, focus ring, reload persistence, and
+                         # overflow at 360/390/620/768/1024/1240px. Skips cleanly (exit 0) when
+                         # Chromium is absent — a missing tool is not a project defect.
+```
+
 What a passing run prints: two `Results: N passed, 0 failed` lines, `N passed, 0 FAILED out of N`,
 `N pairs measured, 0 below AA`, and `ok … matches styles.css + app.js + index.html`. Numbers are
 deliberately not quoted in this README — they are the first thing to go stale in a document.
 
-`semgrep --config p/security-audit,p/owasp-top-ten,p/secrets` → 0 findings.
+## Security scanning
+
+`npm run lint:security` → semgrep (`p/security-audit`, `p/owasp-top-ten`, `p/secrets`) over the
+shipped product — `app.js`, `index.html`, `styles.css` → **0 findings**.
+`gitleaks detect` over the git history → **0 leaks**.
+
+A repo-wide semgrep run reports exactly two hits, both inside `qa/`: `02-behaviour.js` and
+`04-singlefile.js` concatenate *this repo's own tracked `app.js`* into an HTML fixture, read from a
+literal path with no user, network or filesystem input. `unknown-value-with-script-tag` cannot be
+silenced with `nosemgrep` in semgrep 1.190 — I tried both trailing and preceding-line directives and
+neither suppressed it — so the scan is scoped to the product and the exclusion is stated here rather
+than buried in a config file.
 
 ## Known limitations
 
