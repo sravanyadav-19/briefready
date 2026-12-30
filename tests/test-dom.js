@@ -2,7 +2,7 @@
  * buttons, and asserts on what actually renders.
  * Every test below maps to a numbered flaw in ROAST.md / qa/REPORT.md, so the
  * suite now catches the failures it previously reported green.
- * Run: node test-dom.js                                                   */
+ * Run: node tests/test-dom.js                                                   */
 const fs = require("fs");
 const path = require("path");
 const { JSDOM } = require("jsdom");

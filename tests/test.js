@@ -1,5 +1,5 @@
 /* Headless test suite for the BriefReady engine.
- * Run: node test.js
+ * Run: node tests/test.js (or `npm test`)
  * The DOM block in app.js is skipped in Node (typeof document === "undefined"),
  * so this exercises the real analyze() path used by the UI. */
 const path = require("path");
