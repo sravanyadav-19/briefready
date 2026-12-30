@@ -47,8 +47,20 @@ npm run score # weighted scorecard (re-runs the audits to get its own numbers)
 npm run verify# all three lines above
 ```
 
-Expected on a healthy checkout: `Results: 46 passed, 0 failed`, `Results: 92 passed, 0 failed`,
-`60 passed, 0 FAILED out of 60`, `45 pairs measured, 0 below AA`, `Results: 37 passed, 0 failed`.
+Expected on a healthy checkout, in this order:
+
+```
+Results: 46 passed, 0 failed            # engine suite
+Results: 92 passed, 0 failed            # real-DOM suite
+60 passed, 0 FAILED out of 60 executed  # behavioural click-through
+45 pairs measured, 0 below AA           # WCAG contrast, derived from styles.css
+ok  briefready-standalone.html matches ...
+Results: 38 passed, 0 failed            # project-tree verifier
+WEIGHTED PRODUCT SCORE (0-100)   87.0
+```
+
+If a count differs by a few, that is normal after you add a test — the harness numbers are the
+thing being measured, not a fixed contract. A **FAIL** line is what matters.
 
 ### Optional: real-browser checks (clipboard, download, focus, painted shadows)
 
@@ -57,7 +69,7 @@ npx playwright install chromium-headless-shell   # one-time ~90 MB download
 npm run verify:browser
 ```
 
-If Chromium is not installed, this harness **skips and exits 0** — that is not a failure.
+Expect `37 passed, 0 failed`. If Chromium is not installed, this harness **skips and exits 0** — that is not a failure.
 
 ### Optional: security scans
 
