@@ -32,6 +32,7 @@ const REQUIRED = {
   "package.json": "scripts + metadata",
   "README.md": "front door for a judge",
   "CHANGELOG.md": "release history",
+  "START-HERE.md": "how to run, test and push this on a local machine",
   ".gitignore": "keeps deps/build out of history",
   "assets/og-image.png": "social preview card",
   "tests/test.js": "engine suite",
@@ -57,7 +58,7 @@ for (const [f, why] of Object.entries(REQUIRED)) ok(f + "  (" + why + ")", exist
 console.log("\n\u001b[1m2 · web root stays deployable and clean\u001b[0m");
 const rootEntries = fs.readdirSync(ROOT).filter(f => f !== "node_modules").sort();
 const ALLOWED_ROOT = new Set(["index.html", "styles.css", "app.js", "robots.txt", "sitemap.xml",
-  "package.json", "package-lock.json", "README.md", "CHANGELOG.md", ".gitignore", ".editorconfig",
+  "package.json", "package-lock.json", "README.md", "CHANGELOG.md", "START-HERE.md", ".gitignore", ".editorconfig",
   ".git", "assets", "build", "docs", "tests", "qa"]);
 const unexpected = rootEntries.filter(f => !ALLOWED_ROOT.has(f));
 ok("no unexpected entries in the repo root", unexpected.length === 0, unexpected.join(", "));

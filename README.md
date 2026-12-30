@@ -26,7 +26,7 @@ briefready/
 ├── app.js                     rules engine + UI. BriefReadyCore is the engine, usable headless
 ├── robots.txt  sitemap.xml    must sit at the web root to be honoured
 ├── package.json  package-lock.json   no runtime deps; jsdom + playwright are devDependencies
-├── README.md  CHANGELOG.md
+├── README.md  CHANGELOG.md  START-HERE.md
 ├── assets/
 │   └── og-image.png           1200×630 social preview card (built locally, no external image)
 ├── build/
