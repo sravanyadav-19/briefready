@@ -388,6 +388,39 @@ button.is-failed { color: var(--missing); box-shadow: var(--clay-out-sm), inset 
   justify-content: space-between;
 }
 .footer b { color: var(--text); }
+
+/* Submitted-plan link. An <a>, not a <button>: the browser owns the PDF viewer,
+   it works with scripting off, and the label cannot promise something the JS
+   would have to keep in sync. Clay recipe is the shared one, at the small size. */
+.doclink {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 15px;
+  border-radius: var(--r-pill);
+  background: var(--panel-2);
+  color: var(--accent-deep);
+  font-size: 13px;
+  font-weight: 800;
+  text-decoration: none;
+  white-space: nowrap;
+  box-shadow: var(--clay-out-sm);
+  transition: transform .12s ease, color .12s ease;
+}
+.doclink:hover { color: var(--accent); transform: translateY(-1px); }
+.doclink:active { transform: translateY(3px); box-shadow: var(--clay-in); }
+.doclink:focus-visible { outline: 3px solid var(--accent-deep); outline-offset: 3px; }
+.doclink-fmt {
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: .5px;
+  padding: 2px 6px;
+  border-radius: 7px;
+  background: var(--panel-3);
+  color: var(--muted);
+}
+.doclink-ext { font-size: 12px; opacity: .75; }
+
 .made-for {
   padding: 8px 16px;
   border-radius: var(--r-pill);
@@ -436,6 +469,7 @@ button:focus-visible { box-shadow: var(--clay-out-sm), 0 0 0 3px var(--panel), 0
   .topbar, .layout, .footer { padding-left: 16px; padding-right: 16px; }
   .topbar, .panel { border-radius: var(--r-lg); }
   button { flex: 1 1 auto; }
+  .doclink { flex: 1 1 auto; justify-content: center; }
   .chip { flex: 1 1 42%; padding: 10px 10px; }   /* 2x2 on phones: 4 across broke 'Confirmed' mid-word */
   .qcopy { display: block; margin: 6px 0 0; }
   .req-table { font-size: 13px; }
