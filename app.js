@@ -142,14 +142,12 @@
   function citeAround(text, idx, len, window) {
     var w = (typeof window === "number") ? window : 28;
     var start = Math.max(0, text.lastIndexOf(" ", Math.max(0, idx - w)) + 1);
-    if (start === 0) start = 0;
     var end = text.length;
     var tail = text.indexOf(" ", idx + len);
     for (var i = idx + len, hops = 0; i < text.length && hops < w; i++, hops++) {
       if (i > idx + len && /\s/.test(text[i])) { end = i; break; }
     }
     if (tail === -1) end = Math.min(text.length, idx + len + w);
-    end = Math.max(end, idx + len);
     var s = text.slice(start, end).replace(/\s+/g, " ").trim();
     if (start > 0) s = "…" + s;
     if (end < text.length) s = s + "…";
@@ -200,7 +198,7 @@
     if (!text) return { empty: true };
 
     var confirmed = [], unclear = [], notSettled = [], missing = [], questions = [];
-    var seenFeature = {}, seenItem = {};
+    var seenItem = {};
 
     function addConfirmed(item, cite) {
       var k = item.toLowerCase();
@@ -231,10 +229,9 @@
     /* 5b. Features -> Confirmed, unless the clause refuses it */
     FEATURE_KEYWORDS.forEach(function (f) {
       var m = text.match(f.re);
-      if (!m || seenFeature[f.label]) return;
+      if (!m) return;
       var why = negContext(text, m.index, m[0].length);
-      if (why) { seenFeature[f.label] = 1; addNotSettled("Deliverable: " + f.label, m, why); return; }
-      seenFeature[f.label] = 1;
+      if (why) { addNotSettled("Deliverable: " + f.label, m, why); return; }
       addConfirmed("Deliverable: " + f.label, citeAround(text, m.index, m[0].length, 24));
     });
 
@@ -359,6 +356,9 @@
     el.textContent = text;
     el.className = "msg msg--" + (kind || "info");
     el.hidden = !text;
+    /* success notes hide after 5 s; errors stay until the next action */
+    clearTimeout(el.hideTimer);
+    if (text && kind === "ok") el.hideTimer = setTimeout(function () { el.hidden = true; }, 5000);
   }
 
   function revealFallback(text) {
@@ -511,7 +511,6 @@
       q.appendChild(li);
     });
 
-    setStale(false);
     save();
     announce("Review complete. " + a.confirmed.length + " confirmed, " + a.unclear.length +
       " unclear, " + a.notSettled.length + " mentioned but not settled, " + a.missing.length + " missing.");

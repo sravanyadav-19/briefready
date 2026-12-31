@@ -46,8 +46,6 @@
   --r-lg: 26px;
   --r-xl: 34px;
   --r-pill: 999px;
-
-  --radius: var(--r-md);
 }
 
 * { box-sizing: border-box; }
@@ -89,7 +87,7 @@ body > * { position: relative; z-index: 1; }
   gap: 18px;
   padding: 22px 28px;
   margin: 22px auto 0;
-  max-width: 1240px;
+  width: calc(100% - 56px);
   border-radius: var(--r-xl);
   background: var(--panel);
   box-shadow: var(--clay-out);
@@ -131,9 +129,8 @@ body > * { position: relative; z-index: 1; }
 
 .layout {
   display: grid;
-  grid-template-columns: minmax(0, 420px) minmax(0, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 26px;
-  max-width: 1240px;
   margin: 26px auto 0;
   padding: 0 28px 60px;
   align-items: start;
@@ -199,7 +196,6 @@ button {
 button:active { transform: translateY(3px); box-shadow: var(--clay-in); }
 button:disabled { opacity: .5; cursor: not-allowed; transform: none; box-shadow: var(--clay-out-sm); }
 
-.ghost { background: var(--panel); }
 .ghost:hover { color: var(--accent-deep); }
 
 .primary {
@@ -251,7 +247,7 @@ button.is-failed { color: var(--missing); box-shadow: var(--clay-out-sm), inset 
 
 /* ---------------------------------------------------------------- results */
 
-.empty-state { text-align: center; padding: 76px 26px; }
+.empty-state { text-align: center; padding: 100px 20px; }
 .empty-state h2 { font-size: 20px; }
 .empty-state p { color: var(--muted); max-width: 46ch; margin: 0 auto 10px; font-weight: 600; font-size: 14px; }
 .empty-state b { color: var(--text); }
@@ -307,7 +303,6 @@ button.is-failed { color: var(--missing); box-shadow: var(--clay-out-sm), inset 
 /* ---------------------------------------------------------------- checklist */
 
 .checklist { list-style: none; padding: 0; margin: 0; }
-.checklist li { margin: 0; }
 .checklist label {
   display: flex;
   gap: 12px;
@@ -317,7 +312,6 @@ button.is-failed { color: var(--missing); box-shadow: var(--clay-out-sm), inset 
   border-radius: var(--r-md);
   font-size: 14px;
   font-weight: 600;
-  transition: transform .12s ease;
 }
 .checklist label:hover { background: var(--panel-2); }
 .checklist input {
@@ -377,7 +371,7 @@ button.is-failed { color: var(--missing); box-shadow: var(--clay-out-sm), inset 
 
 /* ---------------------------------------------------------------- footer */
 
-.footer { max-width: 1240px; margin: 0 auto; padding: 0 28px 44px; }
+.footer { margin: 0 auto; padding: 0 28px 44px; }
 .footer p {
   margin: 0;
   padding: 18px 22px;
@@ -395,7 +389,6 @@ button.is-failed { color: var(--missing); box-shadow: var(--clay-out-sm), inset 
 }
 .footer b { color: var(--text); }
 .made-for {
-  margin: 0;
   padding: 8px 16px;
   border-radius: var(--r-pill);
   background: var(--accent-soft);
@@ -419,7 +412,6 @@ button.is-failed { color: var(--missing); box-shadow: var(--clay-out-sm), inset 
 }
 
 :focus-visible { outline: 3px solid var(--accent-deep); outline-offset: 3px; border-radius: var(--r-sm); }
-textarea:focus-visible { outline: none; }
 
 /* keyboard focus must stay visible on a light surface too */
 button:focus-visible { box-shadow: var(--clay-out-sm), 0 0 0 3px var(--panel), 0 0 0 6px var(--accent-deep); }
@@ -440,6 +432,7 @@ button:focus-visible { box-shadow: var(--clay-out-sm), 0 0 0 3px var(--panel), 0
 }
 
 @media (max-width: 620px) {
+  .topbar { width: auto; }
   .topbar, .layout, .footer { padding-left: 16px; padding-right: 16px; }
   .topbar, .panel { border-radius: var(--r-lg); }
   button { flex: 1 1 auto; }
